@@ -63,7 +63,7 @@ Para ejecutar Prakticá en un entorno local se necesita:
 
 La base de datos utilizada por el proyecto se denomina `praktica` y cuenta con 11 tablas.
 
-El archivo `database/praktica_solo_estructura.sql` contiene la definición de las tablas, sus claves e índices y las relaciones entre ellas.
+El archivo `database/praktica_db.sql` contiene la definición de las tablas, sus claves e índices y las relaciones entre ellas.
 
 Para preparar la base de datos:
 
@@ -166,3 +166,59 @@ El archivo `.gitignore` permite excluir carpetas generadas y determinados archiv
 **GitHub:** https://github.com/Leo-Verses/Praktica
 
 El repositorio contiene el código de Prakticá y el historial de las modificaciones realizadas durante el mantenimiento T2.
+
+## 11. Refactorización final SRP y OCP — v1.3.0 (versión local)
+
+Esta carpeta procede de la rama `develop` del ZIP de la versión 1.2.0.
+La versión de trabajo se actualizó a **1.3.0** en `frontend/package.json` y `backend/pom.xml`.
+**No implica que exista un tag o release 1.3.0 publicado en GitHub.**
+
+- **SRP:** `EmpleadoService` registra empleados y `EmpleadoValidator` valida las reglas.
+  `EmpleadoController` solo atiende las peticiones; `UsuarioService` deja de registrar empleados.
+- **OCP:** las estrategias `ClienteAccessStrategy`, `AdministradorAccessStrategy`,
+  `VentasAccessStrategy` y `CatalogadorAccessStrategy` se registran en Angular y se
+  reutilizan desde `login.ts`, `role-guard.ts`, `no-auth-guard.ts` y los menús.
+- **Seguridad:** al restablecer la contraseña se exige un enlace firmado de un solo uso práctico
+  (se invalida al cambiar la contraseña), con vencimiento a los 15 minutos, enviado al correo.
+  Un token de recuperación no sirve para acceder como usuario.
+- El alta y la actualización de empleados requieren el rol Administrador.
+  El campo `contrasena` de la entidad `Usuario` ya no se serializa en las respuestas JSON.
+
+### Configuración del correo de recuperación
+
+Para utilizar **«¿Has olvidado tu contraseña?»** debe configurarse un servicio SMTP real
+en el backend, por ejemplo mediante estas variables de entorno (valores ilustrativos):
+
+```properties
+SPRING_MAIL_HOST=smtp.tuproveedor.com
+SPRING_MAIL_PORT=587
+SPRING_MAIL_USERNAME=correo@tuproveedor.com
+SPRING_MAIL_PASSWORD=contraseña-de-aplicación-smtp
+SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
+SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+APP_FRONTEND_URL=http://localhost:4200
+```
+
+Estos valores **no deben subirse a GitHub**. Deben configurarse en el equipo o en el
+entorno de despliegue. `JWT_SECRET` (mínimo 32 bytes para HS256) sigue siendo obligatorio.
+Sin SMTP, la solicitud de recuperación devuelve `503` sin cambiar ninguna contraseña.
+No se requiere una tabla adicional para la recuperación.
+
+**Nota sobre autenticación:** Los tokens de acceso antiguos (sin la marca `purpose=access`)
+se rechazan a partir de esta versión. Se debe cerrar sesión e ingresar de nuevo después
+de actualizar el backend. Los tokens de recuperación nunca funcionan como tokens de acceso.
+
+### Pruebas recomendadas antes de la evaluación
+
+1. Ejecutar en `backend` `./mvnw test` (o `mvn test`) y luego `./mvnw spring-boot:run`.
+2. Ejecutar en `frontend` `npm ci`, `npm run build` y `npm test`.
+3. Probar un alta de empleado con Administrador, correo duplicado y contraseña corta.
+4. Verificar que Ventas y Catalogador no vean la opción Empleados ni puedan ingresar a `/empleados`.
+5. Intentar crear y modificar empleados con token de Ventas: el backend debe responder **403**.
+6. Probar inicio de sesión con los cuatro roles, además de pedidos, chat y pagos en efectivo.
+7. Configurar SMTP y enviar una recuperación: probar enlace válido, enlace vencido, uso repetido
+   y que el token de recuperación no permita consultar endpoints protegidos.
+8. Hacer capturas de las pruebas y registrar un commit y Pull Request con este cambio.
+
+Para detalles de archivos, limitaciones y evidencias, consultar
+`CAMBIOS_Y_PRUEBAS_ENTREGA_FINAL.md`.

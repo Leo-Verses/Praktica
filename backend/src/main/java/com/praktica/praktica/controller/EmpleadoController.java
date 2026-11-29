@@ -1,63 +1,36 @@
 package com.praktica.praktica.controller;
 
 import com.praktica.praktica.dto.CrearEmpleadoRequest;
-import com.praktica.praktica.model.Rol;
 import com.praktica.praktica.model.Usuario;
-import com.praktica.praktica.repository.RolRepository;
 import com.praktica.praktica.service.UsuarioService;
+import com.praktica.praktica.service.EmpleadoService;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/empleados")
 public class EmpleadoController {
 
-    @Autowired
-    private UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
+    private final EmpleadoService empleadoService;
 
-    @Autowired
-    private RolRepository rolRepository;
+    public EmpleadoController(UsuarioService usuarioService, EmpleadoService empleadoService) {
+        this.usuarioService = usuarioService;
+        this.empleadoService = empleadoService;
+    }
 
     @PostMapping("/crear")
     public ResponseEntity<?> crearEmpleado(@RequestBody CrearEmpleadoRequest request) {
         try {
-            if (request == null || request.nombre() == null || request.nombre().isBlank()
-                    || request.apellido() == null || request.apellido().isBlank()) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Nombre y apellido son obligatorios"));
-            }
-            if (request.email() == null || request.email().isBlank()) {
-                return ResponseEntity.badRequest().body(Map.of("error", "El correo es obligatorio"));
-            }
-            if (request.rol() == null || request.rol().idRol() == null
-                    || !List.of(2, 3, 4).contains(request.rol().idRol())) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Rol de empleado inválido"));
-            }
-
-            Optional<Rol> rolOptional = rolRepository.findByIdRol(request.rol().idRol());
-            if (rolOptional.isEmpty()) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Rol no encontrado"));
-            }
-
-            // Nunca utilizar una contraseña predeterminada compartida.
-            Usuario usuario = new Usuario();
-            usuario.setNombre(request.nombre().trim());
-            usuario.setApellido(request.apellido().trim());
-            usuario.setEmail(request.email().trim());
-            usuario.setContrasena(request.contrasena());
-            usuario.setEstado("desconectado");
-            usuario.setRol(rolOptional.get());
-
-            Usuario creado = usuarioService.registrarEmpleado(usuario);
-            // Devolver solo datos públicos; no exponer el hash BCrypt.
+            Usuario creado = empleadoService.crearEmpleado(request);
+            // No se devuelve ni la contraseña ni su hash.
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                     "mensaje", "Empleado creado exitosamente",
                     "idUsuario", creado.getIdUsuario(),

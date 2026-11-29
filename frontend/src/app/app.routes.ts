@@ -44,21 +44,3 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard, RoleGuard] },
 
 ];
-
-
-/* para cuando se implementen mas de dos roles 
-estado: beta
-
-export const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, canActivate: [NoAuthGuard] },
-  { path: 'register', component: RegisterComponent, canActivate: [NoAuthGuard]},
-  { path: 'index', component: IndexComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['cliente'] } },
-  { path: 'solicitar', component: SolicitarComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['cliente'] } },
-  { path: 'chat', component: ChatComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['cliente'] } },
-  { path: 'mis-solicitudes', component: MisSolicitudesComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['cliente'] } },
-  { path: 'soporte', component: SoporteComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['cliente'] } },
-  { path: 'landing', component: LandingComponent },
-];
-
-*/

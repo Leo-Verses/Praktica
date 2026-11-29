@@ -23,7 +23,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -34,9 +34,12 @@ public class SecurityConfig {
             .csrf().disable()
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/usuarios/registro", "/api/usuarios/login", "/api/usuarios/google", "/api/usuarios/recuperar-contrasena").permitAll()
+                .requestMatchers("/api/usuarios/registro", "/api/usuarios/login", "/api/usuarios/google").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/usuarios/solicitar-recuperacion").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/usuarios/recuperar-contrasena").permitAll()
                 .requestMatchers("/ws-chat", "/ws-chat/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/empleados/crear").hasRole("ADMINISTRADOR")
+                .requestMatchers(HttpMethod.PUT, "/api/empleados/actualizar/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/api/chats/*/enviar").authenticated()
                 .requestMatchers("/api/chats/*/inspeccion").authenticated()
                 .requestMatchers("/api/pagos/generar-link").permitAll()

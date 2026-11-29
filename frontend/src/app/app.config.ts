@@ -6,6 +6,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { TokenInterceptor } from './services/token-interceptor';
+import { ROLE_ACCESS_STRATEGIES, ClienteAccessStrategy, AdministradorAccessStrategy, VentasAccessStrategy, CatalogadorAccessStrategy } from './security/role-access.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,5 +16,9 @@ export const appConfig: ApplicationConfig = {
     provideOAuthClient(),
     provideAnimationsAsync(),
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
+    { provide: ROLE_ACCESS_STRATEGIES, useClass: ClienteAccessStrategy, multi: true },
+    { provide: ROLE_ACCESS_STRATEGIES, useClass: AdministradorAccessStrategy, multi: true },
+    { provide: ROLE_ACCESS_STRATEGIES, useClass: VentasAccessStrategy, multi: true },
+    { provide: ROLE_ACCESS_STRATEGIES, useClass: CatalogadorAccessStrategy, multi: true },
   ],
 };

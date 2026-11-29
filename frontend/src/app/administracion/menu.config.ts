@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { RoleAccessRegistry } from '../security/role-access.strategy';
+
 export interface MenuItem {
   name: string;
   icon: string;
@@ -29,3 +32,18 @@ export const INVENTORY_MENU_ITEMS: MenuItem[] = [
   INVENTARIO,
   DASHBOARD,
 ];
+
+/** Filtra el menú con las mismas reglas OCP que utiliza el guard. */
+export function menuSegunRol(items: ReadonlyArray<MenuItem>): MenuItem[] {
+  const registro = inject(RoleAccessRegistry);
+  let role: unknown;
+  try {
+    role = typeof localStorage !== 'undefined'
+      ? JSON.parse(localStorage.getItem('usuario') || '{}')?.rol
+      : undefined;
+  } catch {
+    role = undefined;
+  }
+  const strategy = registro.forRole(role);
+  return strategy ? items.filter(item => strategy.canAccess(item.route)) : [];
+}

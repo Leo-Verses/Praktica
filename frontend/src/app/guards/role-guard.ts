@@ -1,73 +1,29 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { AuthService } from '../services/auth';
+import { RoleAccessRegistry } from '../security/role-access.strategy';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class RoleGuard implements CanActivate {
-  constructor(private authService: AuthService, private router: Router) {}
-  
-  canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
-    const route = state.url;
+  constructor(private readonly roleAccess: RoleAccessRegistry, private readonly router: Router) {}
 
-    if (usuario && usuario.rol === 'cliente') {
-      if (route === '/index' || route === '/solicitar' || route === '/chat' || route === '/mis-solicitudes' || route === '/soporte') {
-        return true;
-      } else {
-        this.router.navigate(['/index']);
-        return false;
-      }
+  canActivate(_next: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+    let role: unknown;
+    try {
+      role = JSON.parse(localStorage.getItem('usuario') || '{}')?.rol;
+    } catch {
+      role = undefined;
     }
-    else if (usuario && usuario.rol === 'administrador') {
-      const rutasAdministrador = [
-        '/panel',
-        '/empleados',
-        '/chat-atencion',
-        '/pagos',
-        '/inventario',
-        '/dashboard'
-      ];
-      if (rutasAdministrador.includes(route)) {
-        return true; 
-      } else {
-        this.router.navigate(['/panel']);
-        return false;
-      }
-    }
-    else if (usuario && usuario.rol === 'ventas') {
-      const rutasVentas = [
-        '/dashboard',
-        '/chat-atencion',
-        '/pagos',
-        '/panel'
-      ];
-      if (rutasVentas.includes(route)) {
-        return true;
-      } else {
-        this.router.navigate(['/panel']);
-        return false;
-      }
-    }
-    else if (usuario && usuario.rol === 'catalogador') {
-      const rutasCatalogador = [
-        '/dashboard',
-        '/chat-atencion',
-        '/pagos',
-        '/panel'
-      ];
-      if (rutasCatalogador.includes(route)) {
-        return true;
-      } else {
-        this.router.navigate(['/panel']);
-        return false;
-      }
-    }
-    else {
+
+    const strategy = this.roleAccess.forRole(role);
+    if (!strategy) {
       this.router.navigate(['/login'], { queryParams: { error: 'no-auth' } });
-      alert('No tienes permisos para acceder a esta área.');
       return false;
     }
+
+    if (strategy.canAccess(state.url)) {
+      return true;
+    }
+    this.router.navigate([strategy.homeRoute]);
+    return false;
   }
 }

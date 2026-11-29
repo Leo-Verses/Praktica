@@ -147,32 +147,6 @@ public class UsuarioService implements UserDetailsService {
         return usuarioRepository.findByRol_NombreRolIn(roles);
     }
 
-    public Usuario registrarEmpleado(Usuario usuario) {
-        if (usuarioRepository.findByEmail(usuario.getEmail()) != null) {
-            throw new IllegalArgumentException("El correo ya está registrado");
-        }
-
-        List<String> rolesValidos = List.of("administrador", "catalogador", "ventas");
-        String nombreRol = usuario.getRol().getNombreRol();
-
-        if (!rolesValidos.contains(nombreRol)) {
-            throw new RuntimeException("Rol inválido. Los roles válidos son: 'administrador', 'catalogador' o 'ventas'");
-        }
-
-        Rol rol = rolRepository.findByNombreRol(nombreRol)
-                .orElseThrow(() -> new RuntimeException("Rol '" + nombreRol + "' no encontrado en la base de datos"));
-
-        usuario.setRol(rol);
-        String contrasena = usuario.getContrasena();
-        if (contrasena == null || contrasena.length() < 12
-                || contrasena.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("La contraseña debe tener entre 12 y 72 bytes (UTF-8)");
-        }
-        usuario.setContrasena(passwordEncoder.encode(contrasena));
-
-        return usuarioRepository.save(usuario);
-    }
-
     public Usuario findById(Long idUsuario) {
         return usuarioRepository.findById(idUsuario).orElse(null);
     }

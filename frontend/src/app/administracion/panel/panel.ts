@@ -9,7 +9,7 @@ import { RouterModule } from '@angular/router';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
 import { API_URL } from '../../config/api.config';
-import { ADMIN_MENU_ITEMS } from '../menu.config';
+import { ADMIN_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 @Component({
   selector: 'app-panel',
@@ -124,7 +124,7 @@ export class PanelComponent implements OnInit, AfterViewInit {
     comprobante_url: null
   };
 
-  menuItems = [...ADMIN_MENU_ITEMS];
+  menuItems = menuSegunRol(ADMIN_MENU_ITEMS);
 
   public ventasChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
@@ -405,21 +405,23 @@ export class PanelComponent implements OnInit, AfterViewInit {
   }
 
   logout() {
-    const token = this.usuario.token;
+    // Cerrar siempre la sesión local, incluso si la petición al servidor falla.
+    const usuarioActual = this.usuario;
 
-    this.http.post(
-      `${this.apiUrl_logout}/logout`,
-      { idUsuario: this.usuario.idUsuario },
-      { headers: { Authorization: `Bearer ${token}` }}
-    ).subscribe({
-      next: () => {
-        this.usuario = null;
-        localStorage.removeItem('usuario');
-        localStorage.removeItem('token');
-        this.authService.logout();
-        this.router.navigate(['/login']);
-      }
-    });
+    if (usuarioActual?.token && usuarioActual?.idUsuario) {
+      this.http.post(
+        `${this.apiUrl_logout}/logout`,
+        { idUsuario: usuarioActual.idUsuario },
+        { headers: { Authorization: `Bearer ${usuarioActual.token}` } }
+      ).subscribe({
+        error: (err) => console.warn('No se pudo actualizar el estado de sesión en el servidor:', err)
+      });
+    }
+
+    this.usuario = null;
+    localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
+    void this.authService.logout();
   }
 
   abrirModalPago() {

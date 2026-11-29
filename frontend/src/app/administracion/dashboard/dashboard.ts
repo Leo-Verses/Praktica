@@ -9,7 +9,7 @@ import { RouterModule } from '@angular/router';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
 import { API_URL } from '../../config/api.config';
-import { ADMIN_MENU_ITEMS } from '../menu.config';
+import { ADMIN_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 @Component({
   selector: 'app-dashboard',
@@ -71,7 +71,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   };
 
-  menuItems = [...ADMIN_MENU_ITEMS];
+  menuItems = menuSegunRol(ADMIN_MENU_ITEMS);
 
   @Output() cambioExitoso = new EventEmitter<void>();
 

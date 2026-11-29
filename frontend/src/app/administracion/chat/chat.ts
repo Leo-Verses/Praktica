@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { ChatWebSocketService } from '../../services/chat-websocket';
 import { API_URL } from '../../config/api.config';
-import { ADMIN_MENU_ITEMS } from '../menu.config';
+import { ADMIN_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 @Component({
   selector: 'app-chat',
@@ -45,7 +45,7 @@ export class ChatAtencionComponent implements OnInit, OnDestroy {
   confirmar = '';
   confirmarAccion = false;
 
-  menuItems = [...ADMIN_MENU_ITEMS];
+  menuItems = menuSegunRol(ADMIN_MENU_ITEMS);
 
   constructor(
     private authService: AuthService,

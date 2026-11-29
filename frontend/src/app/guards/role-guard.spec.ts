@@ -1,26 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
-import { Router } from '@angular/router';
-import { AuthService } from '../services/auth';
+import { provideRouter } from '@angular/router';
 import { RoleGuard } from './role-guard';
+import {
+  ROLE_ACCESS_STRATEGIES, ClienteAccessStrategy, AdministradorAccessStrategy,
+  VentasAccessStrategy, CatalogadorAccessStrategy
+} from '../security/role-access.strategy';
 
 describe('RoleGuard', () => {
-  let authService: AuthService;
-  let router: Router;
-  let roleGuard: RoleGuard;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [RoleGuard, AuthService, Router]
+      providers: [
+        provideRouter([]),
+        RoleGuard,
+        { provide: ROLE_ACCESS_STRATEGIES, useClass: ClienteAccessStrategy, multi: true },
+        { provide: ROLE_ACCESS_STRATEGIES, useClass: AdministradorAccessStrategy, multi: true },
+        { provide: ROLE_ACCESS_STRATEGIES, useClass: VentasAccessStrategy, multi: true },
+        { provide: ROLE_ACCESS_STRATEGIES, useClass: CatalogadorAccessStrategy, multi: true },
+      ]
     });
-
-    authService = TestBed.inject(AuthService);
-    router = TestBed.inject(Router);
-
-    roleGuard = TestBed.inject(RoleGuard);
   });
 
-  it('should be created', () => {
-    expect(roleGuard).toBeTruthy();
+  it('se crea con las estrategias de roles configuradas', () => {
+    expect(TestBed.inject(RoleGuard)).toBeTruthy();
   });
-
 });

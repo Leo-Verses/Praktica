@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { API_URL } from '../../config/api.config';
-import { INVENTORY_MENU_ITEMS } from '../menu.config';
+import { INVENTORY_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 @Component({
   selector: 'app-inventory',
@@ -27,7 +27,7 @@ export class InventoryComponent {
   private apiProductos = `${API_URL}/api/productos`;
   private apiUrl_logout = `${API_URL}/api/usuarios`;
 
-  menuItems = [...INVENTORY_MENU_ITEMS];
+  menuItems = menuSegunRol(INVENTORY_MENU_ITEMS);
 
   formEditar = {
     nombre: "",

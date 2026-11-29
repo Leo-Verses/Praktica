@@ -3,6 +3,7 @@ package com.praktica.praktica.model;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
 
@@ -27,6 +28,7 @@ public class Usuario {
     @Column(name = "empresa", length = 150)
     private String empresa;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "passwd", nullable = false, length = 255)
     private String contrasena;
 

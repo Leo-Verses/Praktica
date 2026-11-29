@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { API_URL } from '../../config/api.config';
-import { ADMIN_MENU_ITEMS } from '../menu.config';
+import { ADMIN_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 interface Empleado {
   nombre: string;
@@ -59,7 +59,7 @@ export class StaffComponent implements OnInit {
 
   @Output() cambioExitoso = new EventEmitter<void>();
 
-  menuItems = [...ADMIN_MENU_ITEMS];
+  menuItems = menuSegunRol(ADMIN_MENU_ITEMS);
 
   abrircambio() {
     this.visible = true;

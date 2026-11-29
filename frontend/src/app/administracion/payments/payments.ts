@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { API_URL } from '../../config/api.config';
-import { ADMIN_MENU_ITEMS } from '../menu.config';
+import { ADMIN_MENU_ITEMS, menuSegunRol } from '../menu.config';
 
 @Component({
   selector: 'app-payments',
@@ -39,7 +39,7 @@ export class PaymentsComponent implements OnInit, OnDestroy {
   @Input() chatSeleccionado: any = null;
   @Input() mensajes: any[] = [];
 
-  menuItems = [...ADMIN_MENU_ITEMS];
+  menuItems = menuSegunRol(ADMIN_MENU_ITEMS);
 
   optionsMenuAbierto = false;
 

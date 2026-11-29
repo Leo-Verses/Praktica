@@ -2,6 +2,7 @@ package com.praktica.praktica.controller;
 
 import com.praktica.praktica.model.Usuario;
 import com.praktica.praktica.service.UsuarioService;
+import com.praktica.praktica.service.PasswordResetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.*;
@@ -25,6 +26,9 @@ public class UsuarioController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     private static final String CLIENT_ID = "38423991825-burmdic6706js9cmarbugkj6dr12pcjk.apps.googleusercontent.com";
 
@@ -147,29 +151,32 @@ public class UsuarioController {
         }
     }
 
+    @PostMapping("/solicitar-recuperacion")
+    public ResponseEntity<?> solicitarRecuperacion(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Ingresa un correo válido"));
+        }
+        try {
+            passwordResetService.solicitarEnlace(email);
+            return ResponseEntity.ok(Map.of("mensaje",
+                    "Si el correo está registrado, recibirás un enlace de recuperación"));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "Recuperación por correo no configurada; contacta al administrador"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "No se pudo enviar el correo de recuperación"));
+        }
+    }
+
     @PutMapping("/recuperar-contrasena")
     public ResponseEntity<?> recuperarContrasena(@RequestBody Map<String, String> body) {
-        String email = body.get("email");
-        String nuevaContrasena = body.get("nuevaContrasena");
-
-        if (email == null || email.trim().isEmpty() ||
-            nuevaContrasena == null || nuevaContrasena.trim().isEmpty()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Email y nueva contraseña son obligatorios"));
-        }
-
-        Usuario usuario = usuarioService.findByEmail(email);
-        if (usuario == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "El correo no está registrado"));
-        }
-
         try {
-            usuarioService.cambiarContrasena(email, nuevaContrasena);
+            passwordResetService.restablecer(body.get("token"), body.get("nuevaContrasena"));
             return ResponseEntity.ok(Map.of("mensaje", "Contraseña actualizada correctamente"));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
